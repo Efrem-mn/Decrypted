@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Decrypted Text Effect</title>
+  <style>
+    body {
+      background: rgb(0, 0, 0);
+      color: white;
+      font-family: monospace;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .decrypted-text {
+      font-size: 2rem;
+      cursor: default;
+    }
+    .encrypted {
+      opacity: 0.4;
+      color: #0f0;
+    }
+  </style>
+</head>
+<body>
+  <span id="decrypted" class="decrypted-text"></span>
+
+  <script>
+    const text = "Decrypted Text Effect!";
+    const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+";
+    const speed = 80;
+    const maxIterations = 10;
+    const sequential = true;
+
+    const container = document.getElementById("decrypted");
+
+    let revealed = new Set();
+    let currentText = text;
+    let iteration = 0;
+
+    const shuffleText = () => {
+      return text
+        .split("")
+        .map((char, i) => {
+          if (char === " ") return " ";
+          if (revealed.has(i)) return char;
+          return characters[Math.floor(Math.random() * characters.length)];
+        })
+        .join("");
+    };
+
+    const runScramble = () => {
+      let interval = setInterval(() => {
+        if (sequential && revealed.size < text.length) {
+          revealed.add(revealed.size);
+          currentText = shuffleText();
+        } else {
+          iteration++;
+          if (iteration >= maxIterations) {
+            clearInterval(interval);
+            container.textContent = text;
+            return;
+          }
+          currentText = shuffleText();
+        }
+
+        container.innerHTML = "";
+        currentText.split("").forEach((char, i) => {
+          const span = document.createElement("span");
+          span.textContent = char;
+          span.className = revealed.has(i) ? "" : "encrypted";
+          container.appendChild(span);
+        });
+      }, speed);
+    };
+
+    container.addEventListener("mouseenter", () => {
+      revealed = new Set();
+      iteration = 0;
+      runScramble();
+    });
+
+    container.textContent = text;
+  </script>
+</body>
+</html>
